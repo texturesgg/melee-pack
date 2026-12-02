@@ -1,0 +1,42 @@
+[package]
+name = "melee-pack"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+authors = ["Saavylab LLC <jayson@saavylab.com>"]
+repository = "https://github.com/texturesgg/melee-pack"
+readme = "README.md"
+keywords = ["melee", "gamecube", "hsd", "mep1", "modding"]
+categories = ["encoding", "game-development", "parser-implementations"]
+description = "Clean-room MEP-1 Melee asset pack manifest, Zstd patching, and cosmetic-safety verification"
+include = ["/Cargo.toml", "/LICENSE", "/README.md", "/src/**", "/tests/**"]
+
+[features]
+default = ["zip", "patch"]
+# Read and write MEP-1 `.zip` asset packs (with zip-slip and zip-bomb bounds).
+zip = ["dep:zip"]
+# Create and apply RFC 8878 Zstandard raw-prefix dictionary patches (`mode: "patch"`).
+patch = ["dep:zstd"]
+
+[dependencies]
+semver = { version = "1", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tgg-hsd = { version = "0.1", features = ["safety"] }
+thiserror = "2"
+zip = { version = "2", default-features = false, features = ["deflate"], optional = true }
+zstd = { version = "0.13", default-features = false, optional = true }
+
+[dev-dependencies]
+tempfile = "3"
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
