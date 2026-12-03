@@ -1,6 +1,10 @@
+[workspace]
+members = [".", "bindings/c"]
+default-members = ["."]
+
 [package]
 name = "melee-pack"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 license = "MIT"
 authors = ["Saavylab LLC <jayson@saavylab.com>"]
@@ -9,7 +13,7 @@ readme = "README.md"
 keywords = ["melee", "gamecube", "hsd", "mep1", "modding"]
 categories = ["encoding", "game-development", "parser-implementations"]
 description = "Clean-room MEP-1 Melee asset pack manifest, Zstd patching, and cosmetic-safety verification"
-include = ["/Cargo.toml", "/LICENSE", "/README.md", "/src/**", "/tests/**"]
+include = ["/Cargo.toml", "/LICENSE", "/README.md", "/include/**", "/src/**", "/tests/**"]
 
 [features]
 default = ["zip", "patch"]
@@ -17,6 +21,9 @@ default = ["zip", "patch"]
 zip = ["dep:zip"]
 # Create and apply RFC 8878 Zstandard raw-prefix dictionary patches (`mode: "patch"`).
 patch = ["dep:zstd"]
+# Optional C99/C++17 FFI (`melee_pack_*` symbols) for C/C++ hosts and
+# Rust-bundling staticlib hosts (single source of truth for `bindings/c`).
+c-api = ["zip", "patch"]
 
 [dependencies]
 semver = { version = "1", features = ["serde"] }
@@ -35,7 +42,6 @@ tempfile = "3"
 all-features = true
 
 [lints.rust]
-unsafe_code = "forbid"
 missing_docs = "warn"
 
 [lints.clippy]

@@ -1,0 +1,11 @@
+prefix=@PREFIX@
+exec_prefix=${prefix}
+libdir=${exec_prefix}/lib
+includedir=${prefix}/include
+
+Name: melee-pack
+Description: C99 ABI for MEP-1 Melee Asset Packs & Cosmetic Safety
+Version: @VERSION@
+Libs: -L${libdir} -lmelee_pack
+Libs.private: -lpthread -ldl -lm
+Cflags: -I${includedir}

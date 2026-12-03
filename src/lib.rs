@@ -12,13 +12,24 @@
 //! - Host-agnostic cosmetic-safety verification via [`tgg_hsd::safety`] against either a
 //!   caller-supplied vanilla-file reader callback or an offline `.mep1`
 //!   [`FingerprintBundle`].
+//! - Optional C99/C++17 FFI bindings (`c-api` feature, single source of truth for
+//!   `bindings/c` and Rust-bundling hosts via [`export_c_api!`]).
 //!
 //! Compile with `--no-default-features` for a pure-Rust, `wasm32-unknown-unknown`-compatible
 //! core (manifest validation, RFC 8878 frame header checks, and offline `.mep1` verification).
 
+#![cfg_attr(not(feature = "c-api"), forbid(unsafe_code))]
+
+/// Optional C99/C++17 FFI bindings (`c-api` feature).
+#[cfg(feature = "c-api")]
+pub mod ffi;
+#[forbid(unsafe_code)]
 mod manifest;
+#[forbid(unsafe_code)]
 mod pack;
+#[forbid(unsafe_code)]
 mod patch;
+#[forbid(unsafe_code)]
 mod verify;
 
 use std::fmt::Write as _;
@@ -26,6 +37,8 @@ use std::path::PathBuf;
 
 use sha2::{Digest, Sha256};
 
+#[cfg(feature = "c-api")]
+pub use ffi::C_HEADER;
 pub use manifest::{AssetPackManifest, EntryMode, KNOWN_NEEDS, MANIFEST_FILE, PackEntry, SCHEMA};
 pub use pack::{LoadedPack, MAX_ENTRY_BYTES, MAX_MANIFEST_BYTES, MAX_PACK_BYTES};
 #[cfg(feature = "zip")]

@@ -2,7 +2,7 @@
 
 Clean-room Rust reference implementation of **MEP-1 (Melee Asset Packs & Cosmetic Safety)** targeting NTSC 1.02 *Super Smash Bros. Melee* (`GALE01` rev 2).
 
-`melee-pack` is MIT-licensed, host-agnostic (`unsafe_code = "forbid"`), and has zero disc-image or client-specific dependencies — callers provide either a vanilla-file reader callback or an offline `.mep1` [`FingerprintBundle`](https://docs.rs/tgg-hsd).
+`melee-pack` is MIT-licensed, zero-`unsafe` by default (`#![forbid(unsafe_code)]` on all Rust core modules), and host-agnostic with zero disc-image or client-specific dependencies — callers provide either a vanilla-file reader callback or an offline `.mep1` [`FingerprintBundle`](https://docs.rs/tgg-hsd).
 
 ## Features
 
@@ -11,6 +11,7 @@ Clean-room Rust reference implementation of **MEP-1 (Melee Asset Packs & Cosmeti
 - **Directory & `.zip` pack I/O (feature `zip`, default on)**: bounded readers and atomic writers with zip-slip and zip-bomb caps.
 - **Fail-closed cosmetic-safety verification**: delegates Tier A (costumes) and Tier B (stages, effects, HUD, menus) proofs to [`tgg-hsd`](https://crates.io/crates/tgg-hsd) against either raw vanilla bytes or an offline zero-copyright `.mep1` bundle.
 - **WASM-friendly core**: `--no-default-features` compiles cleanly to `wasm32-unknown-unknown` with zero C dependencies for manifest validation and offline `.mep1` verification.
+- **C99 / C++17 ABI (`bindings/c` & `c-api` feature)**: drop-in [`melee_pack.h`](include/melee_pack.h) (using explicit `uint8_t` flags — safe under `-Dbool=int`) + prebuilt static/shared archives (`libmelee_pack.a/.so/.dylib`, `melee_pack.lib/.dll`, CMake & pkg-config), plus `melee_pack::export_c_api!()` and `melee_pack::C_HEADER` for Rust-bundling hosts.
 
 ## Install
 
@@ -22,6 +23,12 @@ For `wasm32-unknown-unknown` (manifest validation + offline `.mep1` verification
 
 ```sh
 cargo add melee-pack --no-default-features
+```
+
+For C99 / C++17 hosts, download a prebuilt archive from GitHub Releases or build from source:
+
+```sh
+cargo build --release --locked -p melee-pack-c
 ```
 
 ## Quick example
